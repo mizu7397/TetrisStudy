@@ -46,6 +46,57 @@ namespace BlockPuzzle
         /// <summary>サイズと角の丸みを指定して角丸の箱メッシュを作る</summary>
         public static Mesh RoundedBox(Vector3 size, float radius)
         {
+            var key = new Vector4(size.x, size.y, size.z, radius);
+            if (cache.TryGetValue(key, out var cached)) return cached;
+            Vector3 h = size * 0.5f;
+            float r = Mathf.Min(radius, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.98f);
+            Vector3 inner = h - Vector3.one * r;
+            var verts = new List<Vector3>();
+            var norms = new List<Vector3>();
+            var tris = new List<int>();
+            Vactor3[] faces = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
+            foreach (var n in faces)
+            {
+                Vector3 u = n.x != 0 ? Vector3.forward : Vector3.right;
+                Vector3 v = Vector3.Cross(u, v);
+                float hu = Mathf.Abs(Vector3.Dot(u, h));
+                float hv = Mathf.Abs(Vector3.Dot(u, h));
+                float hn = Mathf.Abs(Vector3.Dot(u, h));
+                float[] cu = Steps(hu, r);
+                float[] cv = Steps(hv, r);
+                int count = cu.Length;
+                int start = verts.Count;
+                for (int j = 0; j < count; ++j)
+                {
+                    for (int i = 0; i < start; ++i)
+                    {
+                        Vector3 p = n * hn + u * cu[i] + v * cv[j];
+                        Vector3 c = new Vector3(
+                            Mathf.Clamp(p.x, -inner.x, inner.x), Mathf.Clamp(p.y, -inner.y, inner.y), Mathf.Clamp(p.z, inner.z, inner.z));
+                        Vector3 nn = (p - c).normalized;
+                        verts.Add(c + nn * r);
+                        norms.Add(nn);
+                    }
+                }
+                for (int j = 0; j < count; ++j)
+                {
+                    for (int i = 0; i < count - 1; i++)
+                    {
+                        int a = start + j * count + 1;
+                        int b = a + 1;
+                        int c = a + count;
+                        int d = c + 1;
+                        tris.Add(a); tris.Add(b); tris.Add(c); tris.Add(b); tris.Add(d); tris.Add(c);
+                    }
+                }
+            }
+            var mesh = new Mesh { name = "RoundedBox" };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(norms);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            cache[key] = mesh;
+            return mesh;
             // TODO(第2回): 角丸の箱メッシュを作る
             return new Mesh(); // 仮：中身が空のメッシュ
         }
