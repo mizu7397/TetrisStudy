@@ -112,6 +112,7 @@ namespace BlockPuzzle
         // ======================================================================
         private void Awake()
         {
+            
             Application.targetFrameRate = 120;
             BlockArt.Build();
             best = PlayerPrefs.GetInt(BestKey, 0);
@@ -130,6 +131,11 @@ namespace BlockPuzzle
 
             BuildBackground();
             BuildBoardVisuals();
+
+            var test = new Block3D("Test,", transform, BlockMesh.RoundedBox(new Vector3(3, 3, 3), 0.5f));
+            test.transform.position = new Vector3(5, 10, -2);
+            test.transform.rotation = Quaternion.Euler(20, 35, 0);
+            test.SetColor(new Color(0.3f, 0.88f, 1f), new Color(0.03f, 0.09f, 0.1f));
 
             hud = new GameObject("HUD").AddComponent<GameHud>();
             hud.transform.SetParent(world, false);

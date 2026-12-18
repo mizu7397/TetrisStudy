@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.UI;
 
 namespace BlockPuzzle
 {
@@ -54,11 +55,11 @@ namespace BlockPuzzle
             var verts = new List<Vector3>();
             var norms = new List<Vector3>();
             var tris = new List<int>();
-            Vactor3[] faces = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
+            Vector3[] faces = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
             foreach (var n in faces)
             {
                 Vector3 u = n.x != 0 ? Vector3.forward : Vector3.right;
-                Vector3 v = Vector3.Cross(u, v);
+                Vector3 v = Vector3.Cross(n, u);
                 float hu = Mathf.Abs(Vector3.Dot(u, h));
                 float hv = Mathf.Abs(Vector3.Dot(u, h));
                 float hn = Mathf.Abs(Vector3.Dot(u, h));
@@ -98,14 +99,16 @@ namespace BlockPuzzle
             cache[key] = mesh;
             return mesh;
             // TODO(第2回): 角丸の箱メッシュを作る
-            return new Mesh(); // 仮：中身が空のメッシュ
         }
 
         // 端に近いほど細かく分割した座標列（角の丸みをなめらかにするため）
         private static float[] Steps(float half, float r)
         {
             // TODO(第2回): 分割位置の一覧
-            return new float[0];
+            return new[]
+            {
+                -half,-half +r*0.08f,-half +r * 0.3f,-half+r*0.62f,-half+r,half-r,half-r*0.62f,half-r*0.3f,half-r*0.08f,half
+            };
         }
     }
 
@@ -149,6 +152,13 @@ namespace BlockPuzzle
 
         public void SetColor(Color baseColor, Color emission)
         {
+            if(baseColor == lastBase && emission == lastEmission) return;
+            lastBase = baseColor;
+            lastEmission = emission;
+            mpb.SetColor(BaseColorId, baseColor);
+            mpb.SetColor(ColorId, emission);
+            mpb.SetColor(EmissionId, emission);
+            renderer.SetPropertyBlock(mpb);
             // TODO(第2回): 色と発光色を設定
         }
 
