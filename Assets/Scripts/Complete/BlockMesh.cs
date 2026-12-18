@@ -61,29 +61,31 @@ namespace BlockPuzzle
                 Vector3 u = n.x != 0 ? Vector3.forward : Vector3.right;
                 Vector3 v = Vector3.Cross(n, u);
                 float hu = Mathf.Abs(Vector3.Dot(u, h));
-                float hv = Mathf.Abs(Vector3.Dot(u, h));
-                float hn = Mathf.Abs(Vector3.Dot(u, h));
+                float hv = Mathf.Abs(Vector3.Dot(v, h));
+                float hn = Mathf.Abs(Vector3.Dot(n, h));
                 float[] cu = Steps(hu, r);
                 float[] cv = Steps(hv, r);
                 int count = cu.Length;
                 int start = verts.Count;
-                for (int j = 0; j < count; ++j)
+                for (int j = 0; j < count; j++)
                 {
-                    for (int i = 0; i < start; ++i)
+                    for (int i = 0;i < count; i++)
                     {
                         Vector3 p = n * hn + u * cu[i] + v * cv[j];
                         Vector3 c = new Vector3(
-                            Mathf.Clamp(p.x, -inner.x, inner.x), Mathf.Clamp(p.y, -inner.y, inner.y), Mathf.Clamp(p.z, inner.z, inner.z));
+                            Mathf.Clamp(p.x, -inner.x, inner.x),
+                            Mathf.Clamp(p.y, -inner.y, inner.y), 
+                            Mathf.Clamp(p.z, -inner.z, inner.z));
                         Vector3 nn = (p - c).normalized;
                         verts.Add(c + nn * r);
                         norms.Add(nn);
                     }
                 }
-                for (int j = 0; j < count; ++j)
+                for (int j = 0; j < count -1; j++)
                 {
                     for (int i = 0; i < count - 1; i++)
                     {
-                        int a = start + j * count + 1;
+                        int a = start + j * count + i;
                         int b = a + 1;
                         int c = a + count;
                         int d = c + 1;
@@ -156,7 +158,7 @@ namespace BlockPuzzle
             lastBase = baseColor;
             lastEmission = emission;
             mpb.SetColor(BaseColorId, baseColor);
-            mpb.SetColor(ColorId, emission);
+            mpb.SetColor(ColorId, baseColor);
             mpb.SetColor(EmissionId, emission);
             renderer.SetPropertyBlock(mpb);
             // TODO(第2回): 色と発光色を設定
